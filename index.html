@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Manufacturing Data Monitor</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; background-color: #f4f6f9; margin: 0;">
+    
+    <div style="max-width: 800px; margin: 40px auto; background: white; padding: 35px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+        <h2 style="color: #1e3d59; margin-top: 0; font-size: 1.8em;">Global Manufacturing Data Bridge Dashboard</h2>
+        <p style="color: #7f8c8d; font-size: 1.1em; margin-bottom: 25px;">Processing over $1B+ in transactions across global partner networks.</p>
+        
+        <div style="margin: 25px 0; padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 5px solid #1e3d59;">
+            <label for="region-select" style="font-weight: bold; color: #34495e; font-size: 1.05em;">Select Global Supply Hub:</label>
+            <select id="region-select" style="padding: 10px 15px; margin-left: 12px; border-radius: 6px; border: 1px solid #bdc3c7; font-size: 1em; cursor: pointer; background: white; font-weight: 500;">
+                <option value="All">All Regions (Total Dataset)</option>
+                <option value="Europe">Europe (Germany - BMW, ZF, Mercedes)</option>
+                <option value="North America">North America (USA, Canada, Mexico)</option>
+                <option value="Asia">Asia (China, Japan - BYD, Toyota)</option>
+            </select>
+        </div>
+
+        <!-- Live Calculation Header -->
+        <div id="metrics-output" style="font-size: 1.5em; font-weight: bold; margin-bottom: 30px; color: #2e7d32; min-height: 35px;">
+            Loading Data Engine...
+        </div>
+        
+        <!-- Native Graph Output Target Container -->
+        <div id="native-chart-container" style="display: flex; flex-direction: column; gap: 18px;"></div>
+    </div>
+
+    <!-- Core Logic Running Directly In Browser With Zero External Downloads -->
+    <script>
+        const dataRecords = [
+            {company: "BMW", region: "Europe", value: 350},
+            {company: "ZF Transmission", region: "Europe", value: 280},
+            {company: "Mercedes-Benz", region: "Europe", regionDisplay: "Europe", value: 210},
+            {company: "BYD Auto", region: "Asia", value: 180},
+            {company: "Toyota Corp", region: "Asia", value: 140},
+            {company: "Magna Int", region: "North America", value: 110},
+            {company: "Nemak Monterrey", region: "North America", value: 90}
+        ];
+
+        function buildDashboard(selectedRegion) {
+            // Filter records
+            const filteredRecords = selectedRegion === "All" 
+                ? dataRecords 
+                : dataRecords.filter(row => row.region === selectedRegion);
+            
+            // Calculate total financial metrics
+            const totalVolume = filteredRecords.reduce((sum, row) => sum + row.value, 0);
+            document.querySelector("#metrics-output").innerText = `Total Managed Volume: $${totalVolume.toLocaleString()} Million USD`;
+            
+            // Clear chart container
+            const container = document.querySelector("#native-chart-container");
+            container.innerHTML = "";
+            
+            // Find max value to scale chart bars to 100% width accurately
+            const maxValue = Math.max(...dataRecords.map(row => row.value));
+            
+            // Render individual rows
+            filteredRecords.forEach(row => {
+                const barPercentage = (row.value / maxValue) * 100;
+                
+                const rowHtml = `
+                <div style="display: flex; align-items: center; background: #fff; padding: 4px 0;">
+                    <div style="width: 140px; font-weight: 600; color: #2c3e50; font-size: 0.95em;">${row.company}</div>
+                    <div style="flex-grow: 1; background: #eaeded; border-radius: 6px; height: 26px; margin: 0 20px; overflow: hidden; position: relative;">
+                        <div style="background: linear-gradient(90deg, #1e3d59, #17b978); width: ${barPercentage}%; height: 100%; border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; box-sizing: border-box; transition: width 0.4s ease;">
+                            <span style="color: white; font-size: 0.85em; font-weight: bold; text-shadow: 1px 1px 2px rgba(0,0,0,0.3);">$${row.value}M</span>
+                        </div>
+                    </div>
+                    <div style="width: 100px; text-align: right; color: #7f8c8d; font-size: 0.9em; font-weight: 500;">${row.region}</div>
+                </div>
+                `;
+                
+                const tempDiv = document.createElement("div");
+                tempDiv.innerHTML = rowHtml;
+                container.appendChild(tempDiv.firstElementChild);
+            });
+        }
+
+        // Monitor dropdown interaction
+        document.querySelector("#region-select").onchange = function(event) {
+            buildDashboard(event.target.value);
+        };
+
+        // Initialize display automatically on load
+        buildDashboard("All");
+    </script>
+</body>
+</html>
